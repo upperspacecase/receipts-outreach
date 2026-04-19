@@ -1,36 +1,33 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Receipts
 
-## Getting Started
+Cold emails that cite their source.
 
-First, run the development server:
+Paste a prospect URL and what you sell. This tool reads the page, extracts specific hooks, and writes one cold email per hook — where every hook is backed by a **verbatim quote** from the source. Hooks that can't be grounded in the page text are filtered out before they reach you.
+
+## Why
+
+Most AI outreach tools produce the same slop: "I loved your recent content!" — attached to a company whose blog the model never read. Receipts forces the model to quote the source. If it can't cite, you don't get the hook.
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 and paste your Anthropic API key in the sidebar. The key stays in your browser's localStorage — the server uses it once to call the Anthropic API, then forgets it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Deploy
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Deploys on Vercel with zero config. No server-side env vars required — it's bring-your-own-key by design.
 
-## Learn More
+## Stack
 
-To learn more about Next.js, take a look at the following resources:
+- Next.js 16 (App Router) + React 19
+- Tailwind v4
+- Anthropic SDK (Claude Sonnet 4.6)
+- Cheerio for scraping
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## The rule
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Every generated hook carries a `quote` field. The API route normalizes it, checks it appears verbatim in the scraped page text, and flags hooks whose quotes can't be found. Ungrounded hooks are hidden from the main view and shown in a collapsed "filtered" section so you can see what the model tried to say — and why it was rejected.
